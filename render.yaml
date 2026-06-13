@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: shorts-cutter-backend
+    env: node
+    region: oregon
+    plan: starter
+
+    # Install system dependencies (ffmpeg + yt-dlp) before the app starts
+    buildCommand: |
+      apt-get update -y
+      apt-get install -y ffmpeg python3-pip
+      pip3 install yt-dlp
+      cd backend && npm install
+
+    startCommand: node backend/server.js
+
+    # Auto-deploy on git push
+    autoDeploy: true
+
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false        # Set this manually in the Render dashboard
+
+      - key: ASSEMBLYAI_API_KEY
+        sync: false        # Set this manually in the Render dashboard
+
+      - key: FRONTEND_URL
+        sync: false        # e.g. https://your-app.vercel.app
+
+      - key: PORT
+        value: 4000
+
+    # Persist the outputs directory across deploys (so clips survive restarts)
+    disk:
+      name: outputs
+      mountPath: /opt/render/project/src/backend/outputs
+      sizeGB: 10
